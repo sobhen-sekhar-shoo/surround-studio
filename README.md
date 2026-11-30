@@ -2,7 +2,7 @@
 
 Upmix stereo audio, or a video's soundtrack, to **5.1 or 7.1** right in your browser. Adjust each channel's level, edit parts of the track on a timeline, preview it live, and export the result. Nothing is uploaded: everything runs locally on your device.
 
-**Live demo:** https://YOUR-USERNAME.github.io/surround-studio/
+**Live demo:** https://sobhen-sekhar-shoo.github.io/surround-studio/
 
 ## Features
 
