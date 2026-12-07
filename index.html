@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="audio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Surround Studio</title>
+<style>
+:root{--bg:#f4f2ff;--panel:#fff;--ink:#221f45;--mute:#6a6692;--line:#dcd8f2;--acc:#5b45e0;--acc2:#e0455f;--wave:#5b45e0;--track:#ece9fb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15132b;--panel:#1e1b3a;--ink:#ece9ff;--mute:#9b97c4;--line:#34305e;--acc:#8b7cff;--acc2:#ff7a90;--wave:#8b7cff;--track:#26224a}}
+:root[data-theme="dark"]{--bg:#15132b;--panel:#1e1b3a;--ink:#ece9ff;--mute:#9b97c4;--line:#34305e;--acc:#8b7cff;--acc2:#ff7a90;--wave:#8b7cff;--track:#26224a;color-scheme:dark}
+:root[data-mode="video"]:not([data-theme="dark"]){--bg:#fff4ec;--panel:#fff;--ink:#3a1f12;--mute:#8a6a58;--line:#efd9ca;--acc:#c2410c;--acc2:#0e7490;--wave:#c2410c;--track:#f8e8dc}
+@media (prefers-color-scheme:dark){:root[data-mode="video"]:not([data-theme="light"]){--bg:#1f1410;--panel:#2b1d17;--ink:#fdeee4;--mute:#c2a493;--line:#4a3328;--acc:#ff8a4c;--acc2:#3dd6d0;--wave:#ff8a4c;--track:#38261e}}
+:root[data-mode="video"][data-theme="dark"]{--bg:#1f1410;--panel:#2b1d17;--ink:#fdeee4;--mute:#c2a493;--line:#4a3328;--acc:#ff8a4c;--acc2:#3dd6d0;--wave:#ff8a4c;--track:#38261e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 85% -10%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 45%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif}
+#theme{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:16px;z-index:5;padding:6px 12px;background:var(--panel)}
+main{max-width:920px;margin:0 auto;padding:24px 16px 48px}
+h1{font:700 2rem/1.1 "Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+h2{font:600 1.05rem "Avenir Next","Segoe UI",system-ui,sans-serif;margin:0 0 12px}
+p.sub{color:var(--mute);margin:0 0 20px;max-width:60ch}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+section[hidden]{display:none}
+label{font-size:.9rem;color:var(--mute)}
+input[type=file]{width:100%;padding:18px;border:2px dashed var(--line);border-radius:8px;background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);padding:8px 16px;cursor:pointer;font:inherit}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+button.go,button.pl{background:var(--acc);color:var(--bg);border:0;border-radius:8px;padding:10px 20px;font:600 1rem inherit;font-family:inherit;cursor:pointer}
+button.go:disabled{opacity:.5;cursor:not-allowed}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 16px;cursor:pointer;font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+select{padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
+.sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 20px;margin-top:14px}
+.sliders[hidden]{display:none}
+.sl{display:grid;grid-template-columns:44px 1fr 46px;gap:8px;align-items:center;font-size:.9rem}
+.sl input{width:100%;accent-color:var(--acc)}
+.sl output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.ch{display:grid;grid-template-columns:44px 1fr 90px;gap:10px;align-items:center;margin:6px 0}
+.ch b{font-size:.85rem}
+.ch canvas{width:100%;height:48px;background:var(--track);border-radius:4px;cursor:pointer;display:block}
+.meter{height:10px;background:var(--track);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--acc2)}
+.time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:.9rem}
+.note{font-size:.85rem;color:var(--mute);margin:10px 0 0}
+:root[data-mode="audio"] .v-only,:root[data-mode="video"] .a-only{display:none!important}
+#mode{margin-bottom:16px}
+.vbox{height:min(34vh,56.25vw,360px);background:#000;border-radius:8px;margin-bottom:12px;overflow:hidden}
+.vbox video{width:100%;height:100%;object-fit:contain;display:block;cursor:pointer}
+#tl{width:100%;height:110px;display:block;border-radius:6px;background:var(--track);touch-action:pan-y;cursor:crosshair}
+.tin{width:100px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums}
+.chip{padding:4px 10px;font-size:.85rem}
+.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+#plist{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#status{color:var(--mute);margin-left:4px}
+@media (min-width:1000px) and (min-height:560px){
+main{max-width:none;min-height:100vh;padding:16px 24px;display:grid;grid-template-columns:minmax(360px,420px) minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto minmax(0,1fr);column-gap:20px}
+h1{grid-column:1/-1;font-size:1.6rem}
+p.sub{grid-column:1/-1;margin-bottom:12px}
+#mode{grid-column:1/-1;justify-self:start;margin-bottom:12px}
+section{grid-column:1;margin-bottom:10px;padding:14px}
+section[hidden]{display:block;opacity:.45;pointer-events:none}
+#result{grid-column:2;grid-row:4/8;margin:0 0 10px;display:flex;flex-direction:column}
+#result p.note{margin:6px 0 0}
+#chans{flex:1;display:flex;flex-direction:column}
+.ch{flex:1;min-height:56px;margin:3px 0;grid-template-rows:minmax(0,1fr)}
+.ch canvas{height:100%}
+.sliders{grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:10px}
+.sl{grid-template-columns:30px 1fr 40px}
+input[type=file]{padding:12px}
+}
+@media (min-width:1600px) and (min-height:560px){body{font-size:19px}main{padding:24px 40px;grid-template-columns:minmax(440px,520px) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Surround studio</h1>
+<button class="sec" id="theme" aria-label="Change theme">Theme: auto</button>
+<p class="sub" id="sub">Turn any stereo audio file into 5.1 or 7.1. Everything runs in your browser; your file is never uploaded.</p>
+<div class="seg" id="mode" role="group" aria-label="Mode"><button aria-pressed="true" data-v="audio">Audio</button><button aria-pressed="false" data-v="video">Video</button></div>
+
+<section>
+<h2 id="h-file">1. Choose a file</h2>
+<input type="file" id="file" accept="audio/*" aria-label="Media file">
+<p class="note" id="info">Supports MP3, WAV, FLAC, OGG, M4A and anything else your browser can decode.</p>
+</section>
+
+<section>
+<h2>2. Layout and levels</h2>
+<div class="row">
+<span>Layout</span>
+<div class="seg" id="layout"><button aria-pressed="true" data-v="5.1">5.1</button><button aria-pressed="false" data-v="7.1">7.1</button></div>
+<span style="margin-left:12px">Levels</span>
+<div class="seg" id="lvlmode"><button aria-pressed="true" data-v="default">Default</button><button aria-pressed="false" data-v="manual">Manual</button></div>
+</div>
+<div class="sliders" id="sliders" hidden></div>
+<p class="note v-only">The picture is copied untouched. Only the soundtrack is replaced.</p>
+<div class="row" style="margin-top:16px">
+<button class="go" id="convert" disabled>Convert</button><span id="status"></span>
+</div>
+</section>
+
+<section id="result" hidden>
+<h2 id="h-res">3. Play and inspect</h2>
+<div class="vbox v-only"><video id="vid" playsinline muted preload="auto" aria-label="Video preview"></video></div>
+<div id="ed" class="v-only" style="margin-bottom:12px">
+<canvas id="tl" width="1200" height="110" aria-label="Timeline: video frames on top, audio waveform below. Drag to choose a part."></canvas>
+<div id="plist"></div>
+<div class="row">
+<label>Start <input class="tin" id="ta" disabled></label>
+<label>End <input class="tin" id="tb" disabled></label>
+<label><input type="checkbox" id="ploop"> Loop part</label>
+<button class="sec" id="padd">Add part at playhead</button>
+<button class="sec" id="preset" disabled>Reset levels</button>
+<button class="sec" id="pdel" disabled>Delete part</button>
+</div>
+<div class="sliders" id="segsl"></div>
+<p class="note">Drag on the timeline to choose a part and drag its edges to adjust. Then set that part’s channel levels. Sliders change the sound live while it plays. Create video applies every part.</p>
+</div>
+<div class="row" style="margin-bottom:10px">
+<button class="pl" id="play">Play</button>
+<button class="sec" id="stop">Stop</button>
+<span class="time" id="time">0:00 / 0:00</span>
+</div>
+<div id="chans"></div>
+<p class="note">Click a waveform to seek. Bars on the right show live level. Speakers and headphones fold the surround mix down to stereo unless your device outputs multichannel audio.</p>
+</section>
+
+<section id="dl" class="a-only" hidden>
+<h2>4. Download</h2>
+<div class="row">
+<select id="fmt" aria-label="Format">
+<optgroup label="All channels in one file">
+<option value="wav16">WAV 16-bit</option>
+<option value="wav24">WAV 24-bit</option>
+<option value="wav32f">WAV 32-bit float</option>
+<option value="aiff16">AIFF 16-bit</option>
+<option value="aiff24">AIFF 24-bit</option>
+<option value="flac16">FLAC 16-bit</option>
+<option value="flac24">FLAC 24-bit</option>
+<option value="pcm16">Raw PCM 16-bit (.pcm)</option>
+<option value="pcm24">Raw PCM 24-bit (.pcm)</option>
+<option value="aac">AAC (browser encoder)</option>
+</optgroup>
+<optgroup label="Finish with FFmpeg (WAV + command)">
+<option value="ffac3">AC3 (5.1 only)</option>
+<option value="ffeac3">E-AC3 (5.1 only)</option>
+<option value="ffdts">DTS (5.1 only)</option>
+<option value="ffalac">ALAC (.m4a)</option>
+</optgroup>
+<optgroup label="One file per channel (ZIP)">
+<option value="zipwav">Mono WAV 24-bit files</option>
+<option value="zipmp3">Mono MP3 files</option>
+</optgroup>
+<optgroup label="Stereo downmix">
+<option value="mp3">MP3</option>
+<option value="wavst">WAV 16-bit</option>
+<option value="aacst">AAC (browser encoder)</option>
+</optgroup>
+</select>
+<select id="kbps" aria-label="MP3 bitrate" hidden><option>128</option><option selected>192</option><option>320</option></select>
+<button class="go" id="save">Download</button><span id="dstatus" class="time"></span>
+</div>
+<p class="note">WAV, AIFF, FLAC, raw PCM and AAC keep every channel in one file. AAC uses your browser’s built-in encoder, so it may not be available everywhere. Browsers can’t encode AC3, E-AC3, DTS or ALAC, so those options download a 24-bit WAV and show the FFmpeg command that finishes the conversion. MP3 holds only two channels, so use the ZIP options to get each channel as its own MP3, or the stereo options for a downmix.</p>
+<p class="note" id="cmd" hidden style="user-select:all;word-break:break-all"></p>
+</section>
+<section id="video" class="v-only" hidden>
+<h2>4. Create video</h2>
+<p class="note" id="vinfo" style="margin:0 0 10px"></p>
+<div class="row">
+<select id="vmode" aria-label="Video output">
+<option value="mp4">MP4: keep video, add AAC surround (built in)</option>
+<option value="ff">Other formats: WAV + FFmpeg command</option>
+</select>
+<select id="vcont" aria-label="Container" hidden><option>mkv</option><option>mp4</option><option>mov</option><option>avi</option><option>webm</option></select>
+<select id="vcodec" aria-label="Audio codec" hidden><option value="ac3">AC3</option><option value="eac3">E-AC3</option><option value="dts">DTS</option><option value="aac">AAC</option><option value="flac">FLAC</option><option value="opus">Opus</option></select>
+<button class="go" id="vgo">Create video</button><span id="vstatus" class="time"></span>
+</div>
+<p class="note">The built-in option copies the original picture untouched (H.264 or HEVC in an MP4, MOV or M4V file) and adds the new surround audio as AAC. For MKV, AVI, WebM and other formats, or AC3, DTS and FLAC audio, it saves the surround WAV and shows the FFmpeg command that joins it to your video.</p>
+<p class="note" id="vcmd" hidden style="user-select:all;word-break:break-all"></p>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const LAYOUTS={"5.1":["FL","FR","FC","LFE","SL","SR"],"7.1":["FL","FR","FC","LFE","BL","BR","SL","SR"]};
+const MASK={"5.1":0x60F,"7.1":0x63F};
+let src=null,layout="5.1",manual=false,out=null,actx=null,node=null,analysers=[],startT=0,offset=0,playing=false,peaks=[],raf=0,fileName="audio";
+
+function fmt(t){t=Math.max(0,t|0);return (t/60|0)+":"+String(t%60).padStart(2,"0")}
+function seg(id,cb){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;[...$(id).children].forEach(x=>x.setAttribute("aria-pressed",x===b));cb(b.dataset.v)})}
+function buildSliders(){
+  const box=$("sliders");box.innerHTML="";
+  LAYOUTS[layout].forEach(n=>{
+    const d=document.createElement("div");d.className="sl";
+    d.innerHTML=`<label for="s${n}">${n}</label><input type="range" id="s${n}" min="0" max="200" value="100" data-ch="${n}"><output>100%</output>`;
+    const r=d.querySelector("input"),o=d.querySelector("output");
+    r.oninput=()=>o.textContent=r.value+"%";
+    box.appendChild(d);
+  });
+}
+seg("layout",v=>{layout=v;buildSliders()});
+seg("lvlmode",v=>{manual=v==="manual";$("sliders").hidden=!manual});
+buildSliders();
+$("fmt").onchange=()=>$("kbps").hidden=!/mp3|aac/.test($("fmt").value);
+
+$("file").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  stopPlay();$("video").hidden=true;$("status").textContent="Decoding…";
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    src=await ctx.decodeAudioData(await f.arrayBuffer());ctx.close();
+    fileName=f.name.replace(/\.[^.]+$/,"");
+    srcFile=f;if(isVideo){if(vid.dataset.u)URL.revokeObjectURL(vid.dataset.u);vid.dataset.u=URL.createObjectURL(f);vid.src=vid.dataset.u}
+    $("info").textContent=`${f.name}: ${fmt(src.duration)}, ${src.sampleRate} Hz, ${src.numberOfChannels} channel${src.numberOfChannels>1?"s":""}`;
+    $("convert").disabled=false;$("status").textContent="";
+  }catch(err){src=null;$("status").textContent="Couldn’t decode this file. Try MP3, WAV, FLAC or OGG."}
+};
+
+function gainsFor(){
+  const g={};LAYOUTS[layout].forEach(n=>g[n]=manual?(+$("s"+n).value)/100:1);return g;
+}
+
+async function convert(){
+  $("convert").disabled=true;$("status").textContent="Converting…";stopPlay();
+  await new Promise(r=>setTimeout(r,30));
+  const names=LAYOUTS[layout],n=names.length,sr=src.sampleRate,len=src.length;
+  const oc=new OfflineAudioContext(n,len,sr);
+  const s=oc.createBufferSource();
+  // force stereo input: mono becomes dual mono
+  let buf=src;
+  if(src.numberOfChannels!==2){
+    buf=oc.createBuffer(2,len,sr);
+    const a=src.getChannelData(0),b=src.numberOfChannels>1?src.getChannelData(1):a;
+    buf.copyToChannel(a,0);buf.copyToChannel(b,1);
+  }
+  s.buffer=buf;
+  const sp=oc.createChannelSplitter(2),mg=oc.createChannelMerger(n);
+  s.connect(sp);
+  const G=(v)=>{const x=oc.createGain();x.gain.value=v;return x};
+  const sum=(l,r)=>{const o=G(1),a=G(l),b=G(r);sp.connect(a,0);sp.connect(b,1);a.connect(o);b.connect(o);return o};
+  const gains=gainsFor();
+  const chain={};
+  chain.FL=sum(1,0);chain.FR=sum(0,1);
+  chain.FC=sum(.707,.707);
+  const lf=oc.createBiquadFilter();lf.type="lowpass";lf.frequency.value=120;
+  sum(.5,.5).connect(lf);chain.LFE=lf;
+  const amb=(sign,delay,lp)=>{
+    const o=sum(.7*sign,-.7*sign);
+    const d=oc.createDelay(.1);d.delayTime.value=delay;o.connect(d);
+    if(lp){const f=oc.createBiquadFilter();f.type="lowpass";f.frequency.value=lp;d.connect(f);return f}
+    return d;
+  };
+  if(layout==="5.1"){chain.SL=amb(1,.012,9000);chain.SR=amb(-1,.012,9000)}
+  else{chain.SL=amb(1,.008,12000);chain.SR=amb(-1,.008,12000);chain.BL=amb(1,.022,7000);chain.BR=amb(-1,.022,7000)}
+  names.forEach((nm,i)=>{const u=G(gains[nm]);chain[nm].connect(u);u.connect(mg,0,i)});
+  mg.connect(oc.destination);
+  s.start();
+  out=await oc.startRendering();
+  segs=[];act=-1;thumbs=[];buildPeaks();buildChannelUI();renderSeg();if(isVideo)makeThumbs();
+  $("result").hidden=false;draw(0);$("dl").hidden=false;$("video").hidden=!isVideo;if(isVideo)$("vinfo").textContent="Video: "+srcFile.name+". Its audio was upmixed above. Now attach it.";
+  $("status").textContent="Done. Scroll down to play or download.";
+  $("convert").disabled=false;offset=0;updateTime();
+  $("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("convert").onclick=()=>convert().catch(e=>{$("status").textContent="Conversion failed: "+e.message;$("convert").disabled=false});
+
+function buildPeaks(){
+  const W=900;peaks=[];
+  for(let c=0;c<out.numberOfChannels;c++){
+    const d=out.getChannelData(c),step=Math.max(1,Math.floor(d.length/W)),p=new Float32Array(W);
+    for(let x=0;x<W;x++){let m=0;const a=x*step,b=Math.min(d.length,a+step);for(let i=a;i<b;i+=Math.max(1,step>>6)){const v=Math.abs(d[i]);if(v>m)m=v}p[x]=m}
+    peaks.push(p);
+  }
+}
+function buildChannelUI(){mpk=new Float32Array(900);for(const p of peaks)for(let x=0;x<900;x++)mpk[x]=Math.max(mpk[x],p[x]);
+  const box=$("chans");box.innerHTML="";
+  LAYOUTS[layout].forEach((n,i)=>{
+    const r=document.createElement("div");r.className="ch";
+    r.innerHTML=`<b>${n}</b><canvas width="900" height="96" data-i="${i}"></canvas><div class="meter"><i></i></div>`;
+    box.appendChild(r);
+    r.querySelector("canvas").onclick=e=>{const c=e.currentTarget.getBoundingClientRect();seek((e.clientX-c.left)/c.width*out.duration)};
+  });
+  draw(0);
+}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v)}
+function draw(pos){if(isVideo)drawTL(pos);
+  const cs=[...document.querySelectorAll("#chans canvas")];
+  cs.forEach((cv,i)=>{
+    const g=cv.getContext("2d"),W=cv.width,H=cv.height,p=peaks[i];
+    g.clearRect(0,0,W,H);g.fillStyle=css("--wave");
+    for(let x=0;x<W;x++){const h=Math.max(1,p[x]*H*.95);g.fillRect(x,(H-h)/2,1,h)}
+    const px=pos/out.duration*W;g.fillStyle=css("--acc2");g.fillRect(px,0,2,H);
+  });
+}
+function updateTime(){$("time").textContent=fmt(cur())+" / "+fmt(out.duration)}
+function cur(){return playing?Math.min(out.duration,offset+actx.currentTime-startT):offset}
+
+function startPlay(){
+  if(!out)return;
+  if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+  actx.resume();
+  const n=out.numberOfChannels;
+  node=actx.createBufferSource();node.buffer=out;
+  const sp=actx.createChannelSplitter(n),mg=actx.createChannelMerger(n);node.connect(sp);gnodes=[];
+  analysers=[];
+  for(let i=0;i<n;i++){const a=actx.createAnalyser();a.fftSize=1024;const g=actx.createGain();sp.connect(g,i);g.connect(a);g.connect(mg,0,i);gnodes.push(g);analysers.push(a)}
+  const dst=actx.destination;
+  if(dst.maxChannelCount>=n){dst.channelCount=n;dst.channelInterpretation="discrete"}
+  mg.connect(dst);{const g0=gainsAt(offset);gnodes.forEach((x,i)=>x.gain.value=g0[i])}
+  node.onended=()=>{if(playing&&cur()>=out.duration-.05){vplay(false,0);playing=false;offset=0;$("play").textContent="Play";cancelAnimationFrame(raf);draw(0);resetMeters();updateTime()}};
+  node.start(0,offset);startT=actx.currentTime;playing=true;$("play").textContent="Pause";vplay(true);tick();
+}
+function pausePlay(){if(!playing)return;offset=cur();vplay(false);playing=false;node.onended=null;node.stop();$("play").textContent="Play";cancelAnimationFrame(raf);resetMeters()}
+function stopPlay(){vplay(false,0);if(playing){node.onended=null;node.stop()}playing=false;offset=0;$("play").textContent="Play";cancelAnimationFrame(raf);if(out){resetMeters();draw(0);updateTime()}}
+function seek(t){const was=playing;if(playing){node.onended=null;node.stop();playing=false}offset=Math.max(0,Math.min(out.duration-.01,t));vplay(false,offset);if(was)startPlay();else{draw(offset);updateTime()}}
+function resetMeters(){document.querySelectorAll(".meter i").forEach(m=>m.style.width="0")}
+function tick(){
+  const buf=new Float32Array(1024),ms=document.querySelectorAll(".meter i");
+  analysers.forEach((a,i)=>{a.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const r=Math.sqrt(s/buf.length);ms[i].style.width=Math.min(100,r*220)+"%"});
+  draw(cur());updateTime();vdrift();liveGains();loopPart();raf=requestAnimationFrame(tick);
+}
+$("play").onclick=()=>playing?pausePlay():startPlay();
+$("stop").onclick=stopPlay;
+const THEMES=["auto","light","dark"];let ti=0;
+$("theme").onclick=()=>{ti=(ti+1)%3;const t=THEMES[ti];if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;$("theme").textContent="Theme: "+t;if(out)draw(cur())};
+
+// ---- export ----
+function wav(buf,bits,fl){
+  const n=buf.numberOfChannels,len=buf.length,bps=bits/8,data=len*n*bps,ext=n>2;
+  const hl=ext?68:44,ab=new ArrayBuffer(hl+data),v=new DataView(ab);
+  const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");v.setUint32(4,hl-8+data,true);w(8,"WAVEfmt ");
+  v.setUint32(16,ext?40:16,true);v.setUint16(20,ext?0xFFFE:(fl?3:1),true);v.setUint16(22,n,true);
+  v.setUint32(24,buf.sampleRate,true);v.setUint32(28,buf.sampleRate*n*bps,true);v.setUint16(32,n*bps,true);v.setUint16(34,bits,true);
+  let o=36;
+  if(ext){v.setUint16(36,22,true);v.setUint16(38,bits,true);v.setUint32(40,MASK[layout],true);
+    v.setUint16(44,fl?3:1,true);[0x00,0x00,0x00,0x00,0x10,0x00,0x80,0x00,0x00,0xAA,0x00,0x38,0x9B,0x71].forEach((b,i)=>v.setUint8(46+i,b));o=60}
+  w(o,"data");v.setUint32(o+4,data,true);o+=8;
+  const ch=[];for(let c=0;c<n;c++)ch.push(buf.getChannelData(c));
+  for(let i=0;i<len;i++)for(let c=0;c<n;c++){
+    if(fl){v.setFloat32(o,ch[c][i],true);o+=4;continue}
+    const x=Math.max(-1,Math.min(1,ch[c][i]));
+    if(bits===16){v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}
+    else{const q=Math.round(x<0?x*8388608:x*8388607);v.setUint8(o,q&255);v.setUint8(o+1,(q>>8)&255);v.setUint8(o+2,(q>>16)&255);o+=3}
+  }
+  return new Blob([ab],{type:"audio/wav"});
+}
+function mp3(buf,kbps){
+  const names=LAYOUTS[layout],idx=n=>names.indexOf(n),d=i=>i>=0?buf.getChannelData(i):null;
+  const FL=d(idx("FL")),FR=d(idx("FR")),FC=d(idx("FC")),SL=d(idx("SL")),SR=d(idx("SR")),BL=d(idx("BL")),BR=d(idx("BR"));
+  const len=buf.length,L=new Int16Array(len),R=new Int16Array(len),k=.707;
+  for(let i=0;i<len;i++){
+    let l=FL[i]+k*FC[i]+k*SL[i]+(BL?.5*BL[i]:0),r=FR[i]+k*FC[i]+k*SR[i]+(BR?.5*BR[i]:0);
+    l/=2;r/=2;
+    L[i]=Math.max(-1,Math.min(1,l))*32767;R[i]=Math.max(-1,Math.min(1,r))*32767;
+  }
+  const enc=new lamejs.Mp3Encoder(2,buf.sampleRate,kbps),parts=[];
+  for(let i=0;i<len;i+=1152){const b=enc.encodeBuffer(L.subarray(i,i+1152),R.subarray(i,i+1152));if(b.length)parts.push(new Int8Array(b))}
+  const e=enc.flush();if(e.length)parts.push(new Int8Array(e));
+  return new Blob(parts,{type:"audio/mpeg"});
+}
+function aiff(buf,bits){
+  const n=buf.numberOfChannels,len=buf.length,bps=bits/8,data=len*n*bps,sr=buf.sampleRate;
+  const ab=new ArrayBuffer(54+data),v=new DataView(ab);
+  const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"FORM");v.setUint32(4,46+data);w(8,"AIFF");w(12,"COMM");v.setUint32(16,18);
+  v.setInt16(20,n);v.setUint32(22,len);v.setInt16(26,bits);
+  const e=Math.floor(Math.log2(sr));v.setUint16(28,16383+e);v.setBigUint64(30,BigInt(sr)<<BigInt(63-e));
+  w(38,"SSND");v.setUint32(42,data+8);
+  let o=54;const ch=[];for(let c=0;c<n;c++)ch.push(buf.getChannelData(c));
+  for(let i=0;i<len;i++)for(let c=0;c<n;c++){
+    const x=Math.max(-1,Math.min(1,ch[c][i]));
+    if(bits===16){v.setInt16(o,x<0?x*32768:x*32767);o+=2}
+    else{const q=Math.round(x<0?x*8388608:x*8388607);v.setUint8(o,(q>>16)&255);v.setUint8(o+1,(q>>8)&255);v.setUint8(o+2,q&255);o+=3}
+  }
+  return new Blob([ab],{type:"audio/aiff"});
+}
+const CT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=-1;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0}
+function zip(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0,cs=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length,h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+    parts.push(h.buffer,nm,f.data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(14,0x21,true);
+    c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cd.push(c.buffer,nm);off+=30+nm.length+sz;cs+=46+nm.length;
+  }
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,e.buffer],{type:"application/zip"});
+}
+function mono(d){return{numberOfChannels:1,length:d.length,sampleRate:out.sampleRate,getChannelData:()=>d}}
+function stereo(){
+  const names=LAYOUTS[layout],g=n=>{const i=names.indexOf(n);return i>=0?out.getChannelData(i):null};
+  const FL=g("FL"),FR=g("FR"),FC=g("FC"),SL=g("SL"),SR=g("SR"),BL=g("BL"),BR=g("BR"),len=out.length,L=new Float32Array(len),R=new Float32Array(len),k=.707;
+  for(let i=0;i<len;i++){L[i]=(FL[i]+k*FC[i]+k*SL[i]+(BL?.5*BL[i]:0))/2;R[i]=(FR[i]+k*FC[i]+k*SR[i]+(BR?.5*BR[i]:0))/2}
+  return{numberOfChannels:2,length:len,sampleRate:out.sampleRate,getChannelData:i=>i?R:L};
+}
+function mp3mono(d,sr,kbps){
+  const a=new Int16Array(d.length);for(let i=0;i<d.length;i++)a[i]=Math.max(-1,Math.min(1,d[i]))*32767;
+  const enc=new lamejs.Mp3Encoder(1,sr,kbps),p=[];
+  for(let i=0;i<a.length;i+=1152){const b=enc.encodeBuffer(a.subarray(i,i+1152));if(b.length)p.push(new Int8Array(b))}
+  const e=enc.flush();if(e.length)p.push(new Int8Array(e));
+  return new Blob(p,{type:"audio/mpeg"});
+}
+const C8=new Uint8Array(256),C16=new Uint16Array(256);
+for(let i=0;i<256;i++){let a=i,b=i<<8;for(let k=0;k<8;k++){a=a&128?((a<<1)^7)&255:(a<<1)&255;b=b&32768?((b<<1)^0x8005)&0xFFFF:(b<<1)&0xFFFF}C8[i]=a;C16[i]=b}
+function crc8(u){let c=0;for(let i=0;i<u.length;i++)c=C8[c^u[i]];return c}
+function crc16(u){let c=0;for(let i=0;i<u.length;i++)c=((c<<8)&0xFFFF)^C16[(c>>8)^u[i]];return c}
+class BW{
+  constructor(){this.b=new Uint8Array(1<<15);this.p=0;this.acc=0;this.n=0}
+  byte(x){if(this.p===this.b.length){const t=new Uint8Array(this.b.length*2);t.set(this.b);this.b=t}this.b[this.p++]=x}
+  put(v,k){for(let i=k-1;i>=0;i--){this.acc=(this.acc<<1)|((v>>>i)&1);if(++this.n===8){this.byte(this.acc);this.acc=0;this.n=0}}}
+  align(){while(this.n)this.put(0,1)}
+  bytes(){return this.b.subarray(0,this.p)}
+}
+function utf8(w,x){
+  if(x<128)w.put(x,8);
+  else if(x<2048){w.put(0xC0|(x>>6),8);w.put(0x80|(x&63),8)}
+  else if(x<65536){w.put(0xE0|(x>>12),8);w.put(0x80|((x>>6)&63),8);w.put(0x80|(x&63),8)}
+  else{w.put(0xF0|(x>>18),8);w.put(0x80|((x>>12)&63),8);w.put(0x80|((x>>6)&63),8);w.put(0x80|(x&63),8)}
+}
+function flac(buf,bits){
+  const n=buf.numberOfChannels,len=buf.length,sr=buf.sampleRate,BS=4096,m=bits===16?32767:8388607,ch=[];
+  for(let c=0;c<n;c++){const f=buf.getChannelData(c),a=new Int32Array(len);for(let i=0;i<len;i++)a[i]=Math.round(Math.max(-1,Math.min(1,f[i]))*m);ch.push(a)}
+  const hd=new Uint8Array(42),dv=new DataView(hd.buffer);
+  hd.set([0x66,0x4C,0x61,0x43,0x80,0,0,34]);
+  dv.setUint16(8,BS);dv.setUint16(10,BS);
+  dv.setUint32(18,((sr<<12)|((n-1)<<9)|((bits-1)<<4)|(Math.floor(len/4294967296)&15))>>>0);
+  dv.setUint32(22,len>>>0);
+  const parts=[hd];
+  for(let s=0,fn=0;s<len;s+=BS,fn++){
+    const bl=Math.min(BS,len-s),w=new BW();
+    w.put(0xFFF8,16);w.put(bl===BS?12:7,4);w.put(0,4);w.put(n-1,4);w.put(bits===16?4:6,3);w.put(0,1);
+    utf8(w,fn);if(bl!==BS)w.put(bl-1,16);
+    w.put(crc8(w.bytes()),8);
+    for(let c=0;c<n;c++){
+      const x=ch[c].subarray(s,s+bl);
+      if(bl<4){w.put(0,1);w.put(1,6);w.put(0,1);for(let i=0;i<bl;i++)w.put(x[i],bits);continue}
+      w.put(0,1);w.put(10,6);w.put(0,1);w.put(x[0],bits);w.put(x[1],bits);
+      const u=new Uint32Array(bl-2);let sum=0;
+      for(let i=2;i<bl;i++){const r=x[i]-2*x[i-1]+x[i-2];u[i-2]=((r<<1)^(r>>31))>>>0;sum+=u[i-2]}
+      const k=Math.max(0,Math.min(14,Math.floor(Math.log2(sum/(bl-2)+1))));
+      w.put(0,2);w.put(0,4);w.put(k,4);
+      for(let i=0;i<u.length;i++){const q=u[i]>>>k;for(let j=0;j<q;j++)w.put(0,1);w.put(1,1);w.put(u[i]&((1<<k)-1),k)}
+    }
+    w.align();w.put(crc16(w.bytes()),16);
+    parts.push(w.bytes());
+  }
+  return parts;
+}
+async function aac(b,kbps){
+  if(!window.AudioEncoder)throw new Error("This browser has no built-in AAC encoder. Try Chrome or Edge, or use the FLAC or WAV options.");
+  const n=b.numberOfChannels,sr=b.sampleRate,cfg={codec:"mp4a.40.2",sampleRate:sr,numberOfChannels:n,bitrate:kbps*1000*Math.max(1,n/2),aac:{format:"adts"}};
+  let ok=false;try{ok=(await AudioEncoder.isConfigSupported(cfg)).supported}catch(e){}
+  if(!ok)throw new Error("This browser can’t encode "+n+"-channel AAC. Try the stereo AAC option, or use FLAC or WAV.");
+  const chunks=[];let err=null;
+  const enc=new AudioEncoder({output:c=>{const u=new Uint8Array(c.byteLength);c.copyTo(u);chunks.push(u)},error:e=>err=e});
+  enc.configure(cfg);
+  const F=4096;
+  for(let s=0;s<b.length&&!err;s+=F){
+    const l=Math.min(F,b.length-s),d=new Float32Array(l*n);
+    for(let c=0;c<n;c++)d.set(b.getChannelData(c).subarray(s,s+l),c*l);
+    const ad=new AudioData({format:"f32-planar",sampleRate:sr,numberOfFrames:l,numberOfChannels:n,timestamp:Math.round(s/sr*1e6),data:d});
+    enc.encode(ad);ad.close();
+    if(enc.encodeQueueSize>8)await new Promise(r=>setTimeout(r,5));
+  }
+  if(!err)await enc.flush();
+  enc.close();
+  if(err)throw new Error("AAC encoding failed: "+err.message);
+  return new Blob(chunks,{type:"audio/aac"});
+}
+async function encode(f){
+  const names=LAYOUTS[layout],kb=+$("kbps").value;
+  const base=`${fileName}-${layout}`;
+  if(f==="flac16"||f==="flac24")return{blob:new Blob(flac(out,f==="flac16"?16:24),{type:"audio/flac"}),suffix:".flac"};
+  if(f==="pcm16"||f==="pcm24"){const pb=f==="pcm16"?16:24;return{blob:wav(out,pb).slice(out.numberOfChannels>2?68:44),suffix:`-s${pb}le.pcm`,cmd:`ffplay -f s${pb}le -ar ${out.sampleRate} -ac ${out.numberOfChannels} "${base}-s${pb}le.pcm"`}}
+  if(f==="aac")return{blob:await aac(out,kb),suffix:".aac"};
+  if(f==="aacst")return{blob:await aac(stereo(),kb),suffix:"-stereo.aac"};
+  if(f==="ffalac")return{blob:wav(out,24),suffix:".wav",cmd:`ffmpeg -i "${base}.wav" -c:a alac "${base}.m4a"`};
+  if(f==="ffac3"||f==="ffeac3"||f==="ffdts"){
+    if(layout==="7.1")throw new Error("AC3, E-AC3 and DTS encoders handle up to 5.1. Switch to the 5.1 layout, or use FLAC for 7.1.");
+    const o={ffac3:["ac3 -b:a 640k","ac3"],ffeac3:["eac3 -b:a 768k","eac3"],ffdts:["dca -strict -2","dts"]}[f];
+    return{blob:wav(out,24),suffix:".wav",cmd:`ffmpeg -i "${base}.wav" -c:a ${o[0]} "${base}.${o[1]}"`};
+  }
+  if(f==="wav16")return{blob:wav(out,16),suffix:".wav"};
+  if(f==="wav24")return{blob:wav(out,24),suffix:".wav"};
+  if(f==="wav32f")return{blob:wav(out,32,true),suffix:"-float.wav"};
+  if(f==="aiff16")return{blob:aiff(out,16),suffix:".aiff"};
+  if(f==="aiff24")return{blob:aiff(out,24),suffix:".aiff"};
+  if(f==="wavst")return{blob:wav(stereo(),16),suffix:"-stereo.wav"};
+  if(f==="mp3")return{blob:mp3(out,kb),suffix:"-stereo.mp3"};
+  const isMp3=f==="zipmp3",files=[];
+  for(let i=0;i<names.length;i++){
+    $("dstatus").textContent=`Encoding channel ${i+1} of ${names.length}…`;
+    await new Promise(r=>setTimeout(r,20));
+    const d=out.getChannelData(i),b=isMp3?mp3mono(d,out.sampleRate,kb):wav(mono(d),24);
+    files.push({name:`${fileName}-${layout}-${names[i]}.${isMp3?"mp3":"wav"}`,data:new Uint8Array(await b.arrayBuffer())});
+  }
+  return{blob:zip(files),suffix:isMp3?"-channels-mp3.zip":"-channels-wav.zip"};
+}
+let segs=[],act=-1,drag=null,thumbs=[],mpk=new Float32Array(900),gnodes=[];
+const TN=14,ONES=()=>LAYOUTS[layout].map(()=>1);
+function fmtT(t){t=Math.max(0,t);const h=t/3600|0,m=(t%3600)/60|0,s=t%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+(s<10?"0":"")+s.toFixed(1)}
+function parseT(v){const p=v.trim().split(":").map(Number);return !p.length||p.some(isNaN)?NaN:p.reduce((a,x)=>a*60+x,0)}
+function gainsAt(t){return LAYOUTS[layout].map((_,i)=>segs.reduce((m,s)=>t>=s.a&&t<s.b?m*s.g[i]:m,1))}
+function liveGains(){if(!gnodes.length||!playing)return;const g=gainsAt(cur());gnodes.forEach((x,i)=>x.gain.setTargetAtTime(g[i],actx.currentTime,.015))}
+function loopPart(){const s=segs[act];if(playing&&s&&$("ploop").checked&&cur()>=s.b)seek(s.a)}
+function edited(){
+  if(!segs.length)return out;
+  const n=out.numberOfChannels,sr=out.sampleRate,len=out.length,r=Math.round(sr*.01),b=new AudioBuffer({numberOfChannels:n,length:len,sampleRate:sr});
+  for(let c=0;c<n;c++){
+    const d=new Float32Array(out.getChannelData(c));
+    for(const s of segs){const g=s.g[c];if(g===1)continue;
+      const a=Math.round(s.a*sr),e=Math.min(len,Math.round(s.b*sr));
+      for(let i=a;i<e;i++){const k=Math.min(1,(i-a)/r,(e-i)/r);d[i]*=1+(g-1)*k}}
+    b.copyToChannel(d,c);
+  }
+  return b;
+}
+function drawTL(pos){
+  const cv=$("tl");if(!out||!cv.offsetParent)return;
+  const g=cv.getContext("2d"),W=cv.width,H=cv.height,d=out.duration,th=44,wy=th+6,wh=H-wy,tw=W/TN;
+  g.clearRect(0,0,W,H);g.fillStyle=css("--track");g.fillRect(0,0,W,H);
+  thumbs.forEach((im,i)=>g.drawImage(im,i*tw,0,tw,th));
+  g.fillStyle=css("--wave");
+  for(let x=0;x<W;x++){const h=Math.max(1,mpk[Math.floor(x/W*mpk.length)]*wh/2);g.fillRect(x,wy+wh/2-h,1,h*2)}
+  g.fillStyle=css("--acc2");
+  segs.forEach((s,i)=>{const a=s.a/d*W,b=s.b/d*W;g.globalAlpha=i===act?.38:.2;g.fillRect(a,0,b-a,H);g.globalAlpha=1;g.fillRect(a-1,0,3,H);g.fillRect(b-2,0,3,H)});
+  g.fillStyle=css("--ink");g.fillRect(pos/d*W-1,0,3,H);
+}
+async function makeThumbs(){
+  const tok=thumbs=[];if(!vid.src)return;
+  const tv=document.createElement("video");tv.muted=true;tv.preload="auto";tv.src=vid.src;
+  await new Promise(r=>{tv.onloadeddata=r;tv.onerror=r;setTimeout(r,5000)});
+  if(!tv.videoWidth)return;
+  const d=out.duration,h=44,w=Math.round(1200/TN),sc=Math.max(w/tv.videoWidth,h/tv.videoHeight);
+  for(let i=0;i<TN;i++){
+    await new Promise(r=>{tv.onseeked=r;tv.currentTime=Math.min((i+.5)/TN*d,Math.max(0,(tv.duration||d)-.05));setTimeout(r,2000)});
+    if(thumbs!==tok)return;
+    const c=document.createElement("canvas");c.width=w;c.height=h;
+    c.getContext("2d").drawImage(tv,(w-tv.videoWidth*sc)/2,(h-tv.videoHeight*sc)/2,tv.videoWidth*sc,tv.videoHeight*sc);
+    thumbs.push(c);drawTL(cur());
+  }
+}
+function renderSeg(){
+  const L=LAYOUTS[layout],s=segs[act];
+  $("plist").innerHTML=segs.map((p,i)=>`<button class="sec chip" data-i="${i}" aria-pressed="${i===act}">Part ${i+1}: ${fmtT(p.a)} to ${fmtT(p.b)}</button>`).join("")||'<span class="note" style="margin:0">No parts yet. Drag on the timeline to choose one.</span>';
+  $("ta").disabled=$("tb").disabled=$("pdel").disabled=$("preset").disabled=!s;
+  if(s){$("ta").value=fmtT(s.a);$("tb").value=fmtT(s.b)}else{$("ta").value=$("tb").value=""}
+  $("segsl").innerHTML=s?L.map((n,i)=>`<div class="sl"><label>${n}</label><input type="range" min="0" max="200" value="${Math.round(s.g[i]*100)}" data-i="${i}" aria-label="${n} level for this part"><output>${Math.round(s.g[i]*100)}%</output></div>`).join(""):"";
+  $("segsl").querySelectorAll("input").forEach(x=>x.oninput=()=>{s.g[+x.dataset.i]=x.value/100;x.nextElementSibling.textContent=x.value+"%"});
+}
+function ptr(e){const r=$("tl").getBoundingClientRect(),d=out.duration;return{t:Math.max(0,Math.min(d,(e.clientX-r.left)/r.width*d)),tol:9/r.width*d}}
+$("tl").addEventListener("pointerdown",e=>{
+  if(!out)return;const{t,tol}=ptr(e);$("tl").setPointerCapture(e.pointerId);
+  for(let i=0;i<segs.length;i++){const s=segs[i];
+    if(Math.abs(t-s.a)<tol){act=i;drag={i,edge:"a"};renderSeg();return}
+    if(Math.abs(t-s.b)<tol){act=i;drag={i,edge:"b"};renderSeg();return}}
+  drag={t0:t,x0:e.clientX,i:-1};
+});
+$("tl").addEventListener("pointermove",e=>{
+  if(!drag||!out)return;const{t}=ptr(e);
+  if(drag.i<0){if(Math.abs(e.clientX-drag.x0)<4)return;
+    segs.push({a:t,b:t,g:ONES()});drag.i=segs.length-1;drag.isNew=true;act=drag.i}
+  const s=segs[drag.i];
+  if(drag.isNew){s.a=Math.min(drag.t0,t);s.b=Math.max(drag.t0,t)}
+  else if(drag.edge==="a")s.a=Math.min(t,s.b-.2);else s.b=Math.max(t,s.a+.2);
+  renderSeg();drawTL(cur());
+});
+$("tl").addEventListener("pointerup",e=>{
+  if(!drag||!out)return;const d=drag;drag=null;
+  if(d.i<0){const{t}=ptr(e);act=segs.findIndex(s=>t>=s.a&&t<=s.b);renderSeg();seek(t);return}
+  const s=segs[d.i];s.b=Math.min(out.duration,Math.max(s.b,s.a+.2));renderSeg();drawTL(cur());
+});
+$("padd").onclick=()=>{if(!out)return;const d=out.duration;let a=cur();if(a>d-.5)a=Math.max(0,d-10);segs.push({a,b:Math.min(d,a+10),g:ONES()});act=segs.length-1;renderSeg();drawTL(cur())};
+$("pdel").onclick=()=>{if(act<0)return;segs.splice(act,1);act=-1;renderSeg();drawTL(cur())};
+$("preset").onclick=()=>{if(act<0)return;segs[act].g=ONES();renderSeg()};
+$("ta").onchange=()=>{const s=segs[act],v=parseT($("ta").value);if(s&&!isNaN(v))s.a=Math.max(0,Math.min(v,s.b-.2));renderSeg();drawTL(cur())};
+$("tb").onchange=()=>{const s=segs[act],v=parseT($("tb").value);if(s&&!isNaN(v))s.b=Math.min(out.duration,Math.max(v,s.a+.2));renderSeg();drawTL(cur())};
+$("plist").onclick=e=>{const b=e.target.closest("button");if(!b)return;act=+b.dataset.i;renderSeg();seek(segs[act].a)};
+let srcFile=null,isVideo=false;
+const vid=$("vid");
+function vplay(on,t){if(!isVideo||!vid.src)return;try{if(t!=null)vid.currentTime=t;else if(on)vid.currentTime=offset;if(on)vid.play().catch(()=>{});else vid.pause()}catch(e){}}
+function vdrift(){if(isVideo&&vid.src&&Math.abs(vid.currentTime-cur())>.3)vid.currentTime=cur()}
+vid.onclick=()=>$("play").click();
+const TXT={
+  audio:{sub:"Turn any stereo audio file into 5.1 or 7.1. Everything runs in your browser; your file is never uploaded.",file:"1. Choose a file",info:"Supports MP3, WAV, FLAC, OGG, M4A and anything else your browser can decode.",acc:"audio/*",res:"3. Play and inspect",btn:"Convert"},
+  video:{sub:"Upmix a video’s soundtrack, edit parts of it on a timeline and attach it back to the video. Everything runs in your browser; your file is never uploaded.",file:"1. Choose a video",info:"Any video your browser can play, such as MP4, MOV or WebM. Its audio track is separated and upmixed. Works best for clips and episodes; a full-length film may need more memory than a browser allows.",acc:"video/*",res:"3. Preview and inspect",btn:"Upmix audio"}
+};
+seg("mode",m=>setMode(m));
+function setMode(m){
+  stopPlay();document.documentElement.dataset.mode=m;isVideo=m==="video";
+  out=null;src=null;srcFile=null;peaks=[];offset=0;segs=[];act=-1;thumbs=[];
+  $("file").value="";$("file").accept=TXT[m].acc;
+  ["result","dl","video"].forEach(i=>$(i).hidden=true);
+  $("convert").disabled=true;$("status").textContent="";$("chans").innerHTML="";
+  $("vcmd").hidden=true;$("cmd").hidden=true;$("vstatus").textContent="";$("dstatus").textContent="";
+  if(vid.dataset.u){URL.revokeObjectURL(vid.dataset.u);vid.dataset.u=""}
+  vid.removeAttribute("src");vid.load();
+  $("sub").textContent=TXT[m].sub;$("h-file").textContent=TXT[m].file;$("info").textContent=TXT[m].info;$("h-res").textContent=TXT[m].res;$("convert").textContent=TXT[m].btn;
+}
+function dlBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$("vmode").onchange=()=>{const ff=$("vmode").value==="ff";$("vcont").hidden=!ff;$("vcodec").hidden=!ff};
+async function makeMp4(st){
+  if(!/\.(mp4|m4v|mov)$/i.test(srcFile.name))throw new Error("Built-in export needs an MP4, MOV or M4V source. Use the FFmpeg option for other formats.");
+  if(!window.Mp4Muxer||!window.MP4Box)throw new Error("The video libraries didn’t load. Reload the page and try again.");
+  if(!window.AudioEncoder)throw new Error("This browser has no built-in AAC encoder. Use Chrome or Edge, or the FFmpeg option.");
+  st("Reading video…");
+  const ab=await srcFile.arrayBuffer(),file=MP4Box.createFile();
+  const info=await new Promise((res,rej)=>{file.onReady=res;file.onError=e=>rej(new Error("Couldn’t read this video: "+e));ab.fileStart=0;file.appendBuffer(ab);file.flush()});
+  const vt=info.videoTracks[0];if(!vt)throw new Error("No video track found in this file.");
+  const cs=vt.codec,codec=cs.startsWith("avc")?"avc":/^(hvc|hev)/.test(cs)?"hevc":null;
+  if(!codec)throw new Error("Video codec "+cs+" can’t be copied by the built-in export. Use the FFmpeg option.");
+  const entry=file.getTrackById(vt.id).mdia.minf.stbl.stsd.entries[0],box=entry.avcC||entry.hvcC,ds=new MP4Box.DataStream(undefined,0,MP4Box.DataStream.BIG_ENDIAN);
+  box.write(ds);const desc=new Uint8Array(ds.buffer,8);
+  const samples=[];file.onSamples=(id,u,s)=>{for(const x of s)samples.push(x)};
+  file.setExtractionOptions(vt.id,null,{nbSamples:500});file.start();file.flush();
+  if(!samples.length)throw new Error("Couldn’t read the video frames.");
+  const n=out.numberOfChannels,sr=out.sampleRate,us=(v,ts)=>Math.round(v*1e6/ts);
+  const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec,width:vt.video.width,height:vt.video.height},audio:{codec:"aac",numberOfChannels:n,sampleRate:sr},fastStart:"in-memory"});
+  const meta={decoderConfig:{codec:cs,description:desc}};
+  for(const s of samples)muxer.addVideoChunkRaw(new Uint8Array(s.data),s.is_sync?"key":"delta",us(s.cts,s.timescale),us(s.duration,s.timescale),meta,us(s.cts-s.dts,s.timescale));
+  st("Encoding "+n+"-channel AAC…");
+  const cfg={codec:"mp4a.40.2",sampleRate:sr,numberOfChannels:n,bitrate:64000*n};
+  let ok=false;try{ok=(await AudioEncoder.isConfigSupported(cfg)).supported}catch(e){}
+  if(!ok)throw new Error("This browser can’t encode "+n+"-channel AAC. Use the FFmpeg option instead.");
+  let err=null;const enc=new AudioEncoder({output:(c,m)=>muxer.addAudioChunk(c,m),error:e=>err=e});enc.configure(cfg);
+  const F=4096;
+  for(let s=0;s<out.length&&!err;s+=F){
+    const l=Math.min(F,out.length-s),d=new Float32Array(l*n);
+    for(let c=0;c<n;c++)d.set(out.getChannelData(c).subarray(s,s+l),c*l);
+    const ad=new AudioData({format:"f32-planar",sampleRate:sr,numberOfFrames:l,numberOfChannels:n,timestamp:Math.round(s/sr*1e6),data:d});
+    enc.encode(ad);ad.close();
+    if(enc.encodeQueueSize>8)await new Promise(r=>setTimeout(r,5));
+  }
+  if(!err)await enc.flush();
+  enc.close();
+  if(err)throw new Error("AAC encoding failed: "+err.message);
+  muxer.finalize();
+  return new Blob([muxer.target.buffer],{type:"video/mp4"});
+}
+$("vgo").onclick=async()=>{
+  if(!out||!srcFile)return;stopPlay();const keep=out;out=edited();
+  const st=t=>$("vstatus").textContent=t,cmd=$("vcmd");cmd.hidden=true;$("vgo").disabled=true;
+  try{
+    const base=`${fileName}-${layout}`;
+    if($("vmode").value==="mp4"){
+      const blob=await makeMp4(st);dlBlob(blob,base+".mp4");st("Saved ("+(blob.size/1048576).toFixed(1)+" MB)");
+    }else{
+      const c=$("vcont").value,n=out.numberOfChannels;let a=$("vcodec").value;
+      if(c==="webm")a="opus";
+      if(layout==="7.1"&&/^(ac3|eac3|dts)$/.test(a))throw new Error("AC3, E-AC3 and DTS handle up to 5.1. Choose another audio codec, or the 5.1 layout.");
+      const codec={ac3:"ac3 -b:a 640k",eac3:"eac3 -b:a 768k",dts:"dca -strict -2",aac:`aac -b:a ${n*64}k`,flac:"flac",opus:`libopus -b:a ${n*64}k`}[a];
+      dlBlob(wav(out,24),base+".wav");
+      cmd.textContent=`Put the downloaded WAV next to your video, then run: ffmpeg -i "${srcFile.name}" -i "${base}.wav" -map 0:v -map 1:a -c:v copy -c:a ${codec} "${base}.${c}"`+(c==="webm"?" (WebM only accepts VP8, VP9 or AV1 video. Otherwise replace -c:v copy with -c:v libvpx-vp9.)":"");
+      cmd.hidden=false;st("Audio saved.");
+    }
+  }catch(e){st(e.message)}finally{out=keep}
+  $("vgo").disabled=false;
+};
+$("save").onclick=async()=>{
+  if(!out)return;
+  stopPlay();const keep=out;out=edited();const f=$("fmt").value;$("dstatus").textContent="Encoding…";
+  await new Promise(r=>setTimeout(r,30));
+  try{
+    const r=await encode(f),blob=r.blob;
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download=`${fileName}-${layout}${r.suffix}`;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    $("dstatus").textContent="Saved ("+(blob.size/1048576).toFixed(1)+" MB)";
+    $("cmd").hidden=!r.cmd;if(r.cmd)$("cmd").textContent="Next step, run in a terminal: "+r.cmd;
+  }catch(e){$("dstatus").textContent="Encoding failed: "+e.message}finally{out=keep}
+};
+</script>
+</body>
+</html>
