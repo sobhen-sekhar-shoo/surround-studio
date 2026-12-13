@@ -3,34 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="google-site-verification" content="-SIhnD6Pn6jm5_dCSRnjDe9pwVs6GSmWag93f91RqVQ" />
 <title>Stereo to 5.1 / 7.1 Surround Converter Online | Surround Studio</title>
 <meta name="description" content="Free online stereo to 5.1 and 7.1 surround upmixer. Convert audio or video soundtracks, adjust channel levels, edit on a timeline and export WAV, FLAC, AAC or MP4. No upload, runs in your browser.">
 <link rel="canonical" href="https://sobhen-sekhar-shoo.github.io/surround-studio/">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#5b45e0">
-
-<!-- Social sharing -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Surround Studio">
 <meta property="og:title" content="Surround Studio: Stereo to 5.1 / 7.1 Converter">
 <meta property="og:description" content="Upmix stereo audio or video soundtracks to 5.1 or 7.1 in your browser. Edit levels on a timeline and export. No uploads.">
 <meta property="og:url" content="https://sobhen-sekhar-shoo.github.io/surround-studio/">
 <meta property="og:image" content="https://sobhen-sekhar-shoo.github.io/surround-studio/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-
-<!-- Structured data -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Surround Studio",
-  "url": "https://sobhen-sekhar-shoo.github.io/surround-studio/",
-  "applicationCategory": "MultimediaApplication",
-  "operatingSystem": "Any (web browser)",
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "description": "Browser-based stereo to 5.1 and 7.1 surround upmixer and video audio editor."
-}
-</script>
+<meta name="twitter:title" content="Surround Studio: Stereo to 5.1 / 7.1 Converter">
+<meta name="twitter:description" content="Upmix stereo audio or video soundtracks to 5.1 or 7.1 in your browser. No uploads.">
+<meta name="twitter:image" content="https://sobhen-sekhar-shoo.github.io/surround-studio/preview.png">
+<meta name="google-site-verification" content="-SIhnD6Pn6jm5_dCSRnjDe9pwVs6GSmWag93f91RqVQ" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Surround Studio", "url": "https://sobhen-sekhar-shoo.github.io/surround-studio/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript and the Web Audio API", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Browser-based stereo to 5.1 and 7.1 surround upmixer and video audio editor. Files never leave your device.", "image": "https://sobhen-sekhar-shoo.github.io/surround-studio/preview.png"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can stereo audio be turned into real 5.1 or 7.1 surround?", "acceptedAnswer": {"@type": "Answer", "text": "It can be upmixed. The tool analyses the stereo signal and routes dialogue and shared sounds to the center, low frequencies to the LFE, and ambient or out-of-phase content to the surround channels. This creates a convincing surround field, but it cannot recover separate channels that were never recorded."}}, {"@type": "Question", "name": "Is my file uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Decoding, upmixing, editing and exporting all happen in your browser on your own device. The page only downloads a few open-source libraries from public CDNs when it loads."}}, {"@type": "Question", "name": "Which formats can I export?", "acceptedAnswer": {"@type": "Answer", "text": "All channels in one file: WAV (16, 24 or 32-bit float), AIFF, FLAC, raw PCM and AAC. One file per channel as a ZIP of mono WAV or MP3 files. Stereo downmixes as MP3, WAV or AAC. For AC3, E-AC3, DTS and ALAC the page gives you a WAV plus the exact FFmpeg command to finish the conversion."}}, {"@type": "Question", "name": "Why is MP3 only available as stereo or one file per channel?", "acceptedAnswer": {"@type": "Answer", "text": "The MP3 format can only store two channels. To keep all 5.1 or 7.1 channels, use WAV, FLAC, AIFF or AAC, or export each channel as its own MP3 in a ZIP."}}, {"@type": "Question", "name": "Can I add the new 5.1 or 7.1 audio back to a video?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. In Video mode the page separates the soundtrack, upmixes it and lets you edit parts of it on a timeline. For MP4, MOV and M4V sources with H.264 or HEVC video it can write an MP4 with the original picture and AAC surround audio. For MKV, AVI, WebM and other formats it saves the surround WAV and shows the FFmpeg command that attaches it."}}, {"@type": "Question", "name": "Does it work on phones and tablets?", "acceptedAnswer": {"@type": "Answer", "text": "The layout adapts to small screens, but processing large files needs a lot of memory, and AAC or MP4 export depends on the browser's built-in encoder. Current Chrome or Edge on a computer works best."}}]}]}</script>
 <style>
 :root{--bg:#f4f2ff;--panel:#fff;--ink:#221f45;--mute:#6a6692;--line:#dcd8f2;--acc:#5b45e0;--acc2:#e0455f;--wave:#5b45e0;--track:#ece9fb;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -100,6 +93,12 @@ section[hidden]{display:block;opacity:.45;pointer-events:none}
 input[type=file]{padding:12px}
 }
 @media (min-width:1600px) and (min-height:560px){body{font-size:19px}main{padding:24px 40px;grid-template-columns:minmax(440px,520px) minmax(0,1fr)}}
+#about{max-width:920px;margin:0 auto;padding:8px 16px 48px;color:var(--ink)}
+#about p,#about li{max-width:70ch}
+#about h2{margin-top:28px}
+#about details{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 14px;margin:8px 0}
+#about summary{cursor:pointer;font-weight:600}
+#about a{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -210,6 +209,26 @@ input[type=file]{padding:12px}
 <p class="note" id="vcmd" hidden style="user-select:all;word-break:break-all"></p>
 </section>
 </main>
+<article id="about">
+<h2>Convert stereo to 5.1 or 7.1 surround online</h2>
+<p>Surround Studio is a free browser tool that upmixes stereo music, podcasts, film audio and video soundtracks to 5.1 or 7.1 surround sound. You control the level of every channel (front left and right, center, LFE, side and back surrounds), preview the result with a waveform and live level meter for each channel, and download it in the format your player or editor needs. Your files stay on your device.</p>
+<h2>How to convert stereo to 5.1</h2>
+<ol>
+<li>Choose <strong>Audio</strong> or <strong>Video</strong> mode and open your file.</li>
+<li>Pick <strong>5.1</strong> or <strong>7.1</strong>, and keep the default levels or set each channel by hand.</li>
+<li>Click <strong>Convert</strong>, then play the result and watch each channel.</li>
+<li>In Video mode, select parts of the timeline and adjust their channel levels while it plays.</li>
+<li>Download the audio, or create a video with the new surround track.</li>
+</ol>
+<h2>Frequently asked questions</h2>
+<details><summary>Can stereo audio be turned into real 5.1 or 7.1 surround?</summary><p>It can be upmixed. The tool analyses the stereo signal and routes dialogue and shared sounds to the center, low frequencies to the LFE, and ambient or out-of-phase content to the surround channels. This creates a convincing surround field, but it cannot recover separate channels that were never recorded.</p></details>
+<details><summary>Is my file uploaded anywhere?</summary><p>No. Decoding, upmixing, editing and exporting all happen in your browser on your own device. The page only downloads a few open-source libraries from public CDNs when it loads.</p></details>
+<details><summary>Which formats can I export?</summary><p>All channels in one file: WAV (16, 24 or 32-bit float), AIFF, FLAC, raw PCM and AAC. One file per channel as a ZIP of mono WAV or MP3 files. Stereo downmixes as MP3, WAV or AAC. For AC3, E-AC3, DTS and ALAC the page gives you a WAV plus the exact FFmpeg command to finish the conversion.</p></details>
+<details><summary>Why is MP3 only available as stereo or one file per channel?</summary><p>The MP3 format can only store two channels. To keep all 5.1 or 7.1 channels, use WAV, FLAC, AIFF or AAC, or export each channel as its own MP3 in a ZIP.</p></details>
+<details><summary>Can I add the new 5.1 or 7.1 audio back to a video?</summary><p>Yes. In Video mode the page separates the soundtrack, upmixes it and lets you edit parts of it on a timeline. For MP4, MOV and M4V sources with H.264 or HEVC video it can write an MP4 with the original picture and AAC surround audio. For MKV, AVI, WebM and other formats it saves the surround WAV and shows the FFmpeg command that attaches it.</p></details>
+<details><summary>Does it work on phones and tablets?</summary><p>The layout adapts to small screens, but processing large files needs a lot of memory, and AAC or MP4 export depends on the browser&#x27;s built-in encoder. Current Chrome or Edge on a computer works best.</p></details>
+<p class="note">Open source on <a href="https://github.com/sobhen-sekhar-shoo/surround-studio">GitHub</a>.</p>
+</article>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
